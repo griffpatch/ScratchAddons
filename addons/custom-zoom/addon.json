@@ -1,7 +1,11 @@
 {
   "name": "Customizable code area zoom",
   "description": "Choose custom settings for the minimum, maximum, speed, and start size of the zoom of scripts in the code area, and autohide the controls.",
-  "tags": ["editor", "codeEditor", "featured"],
+  "tags": [
+    "editor",
+    "codeEditor",
+    "featured"
+  ],
   "credits": [
     {
       "name": "ErrorGamer2000",
@@ -13,17 +17,21 @@
     }
   ],
   "versionAdded": "1.13.0",
-  "enabledByDefault": false,
+  "enabledByDefault": true,
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "settings": [
@@ -96,7 +104,9 @@
       ],
       "default": "default",
       "if": {
-        "settings": { "autohide": true }
+        "settings": {
+          "autohide": true
+        }
       }
     }
   ]

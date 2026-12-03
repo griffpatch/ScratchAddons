@@ -6,18 +6,25 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "userstyle.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
-  "tags": ["editor", "codeEditor"],
+  "tags": [
+    "editor",
+    "codeEditor"
+  ],
   "versionAdded": "1.46.0",
-  "enabledByDefault": false,
+  "enabledByDefault": true,
   "settings": [
     {
       "name": "Show Back and Forward buttons",

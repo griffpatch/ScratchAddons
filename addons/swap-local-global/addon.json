@@ -9,19 +9,29 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
-  "tags": ["editor", "codeEditor", "featured"],
+  "tags": [
+    "editor",
+    "codeEditor",
+    "featured"
+  ],
   "versionAdded": "1.22.0",
   "dynamicEnable": true,
   "dynamicDisable": true,
-  "enabledByDefault": false,
-  "libraries": ["blockly"]
+  "enabledByDefault": true,
+  "libraries": [
+    "blockly"
+  ]
 }

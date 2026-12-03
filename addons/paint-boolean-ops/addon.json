@@ -44,18 +44,34 @@
       "link": "https://scratch.mit.edu/users/griffpatch/"
     }
   ],
-  "tags": ["editor", "costumeEditor"],
+  "tags": [
+    "editor",
+    "costumeEditor"
+  ],
   "versionAdded": "1.46.0",
-  "enabledByDefault": false,
-  "libraries": ["scratch-paint", "paper-vector-offset", "clipper2-ts"],
+  "enabledByDefault": true,
+  "libraries": [
+    "scratch-paint",
+    "paper-vector-offset",
+    "clipper2-ts"
+  ],
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"],
+      "matches": [
+        "projects"
+      ],
       "runAtComplete": false
     }
   ],
-  "userstyles": [{ "url": "offset-panel.css", "matches": ["projects"] }],
+  "userstyles": [
+    {
+      "url": "offset-panel.css",
+      "matches": [
+        "projects"
+      ]
+    }
+  ],
   "dynamicEnable": true,
   "dynamicDisable": true
 }
