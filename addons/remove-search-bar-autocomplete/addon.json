@@ -1,7 +1,9 @@
 {
   "name": "Disable search bar autocomplete",
   "description": "Stops web browsers from autocompleting suggestions in the navigation bar's search bar.",
-  "tags": ["community"],
+  "tags": [
+    "community"
+  ],
   "credits": [
     {
       "name": "BroJac5246",
@@ -13,9 +15,14 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["https://scratch.mit.edu/*", "https://scratch.mit.edu/403", "https://scratch.mit.edu/404"],
+      "matches": [
+        "https://scratch.mit.edu/*",
+        "https://scratch.mit.edu/403",
+        "https://scratch.mit.edu/404"
+      ],
       "runAtComplete": false
     }
   ],
-  "versionAdded": "1.28.0"
+  "versionAdded": "1.28.0",
+  "enabledByDefault": true
 }

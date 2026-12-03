@@ -15,17 +15,26 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "userstyle.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "versionAdded": "1.28.0",
-  "tags": ["editor", "codeEditor", "costumeEditor", "recommended"],
+  "tags": [
+    "editor",
+    "codeEditor",
+    "costumeEditor",
+    "featured"
+  ],
   "enabledByDefault": true,
   "settings": [
     {

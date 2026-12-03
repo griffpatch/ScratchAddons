@@ -9,7 +9,8 @@
   ],
   "tags": [
     "editor",
-    "costumeEditor"
+    "costumeEditor",
+    "beta"
   ],
   "versionAdded": "1.45.0",
   "dynamicEnable": true,

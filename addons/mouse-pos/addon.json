@@ -12,15 +12,22 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
-  "tags": ["editor", "recommended"],
-  "enabledByDefault": false
+  "tags": [
+    "editor",
+    "recommended"
+  ],
+  "enabledByDefault": true
 }

@@ -9,7 +9,9 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "versionAdded": "1.28.0",
@@ -17,7 +19,11 @@
     "version": "1.43.0",
     "temporaryNotice": "You can now use the context menu (open by right clicking or touching and holding) to jump to custom block definitions."
   },
-  "tags": ["editor", "codeEditor", "recommended"],
+  "tags": [
+    "editor",
+    "codeEditor",
+    "featured"
+  ],
   "enabledByDefault": true,
   "dynamicEnable": true,
   "dynamicDisable": true

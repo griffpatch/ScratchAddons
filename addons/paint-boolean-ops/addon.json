@@ -46,7 +46,8 @@
   ],
   "tags": [
     "editor",
-    "costumeEditor"
+    "costumeEditor",
+    "featured"
   ],
   "versionAdded": "1.46.0",
   "enabledByDefault": true,

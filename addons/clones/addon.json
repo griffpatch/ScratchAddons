@@ -20,13 +20,17 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
   "settings": [
@@ -45,9 +49,17 @@
   ],
   "latestUpdate": {
     "version": "1.31.0",
-    "newSettings": ["projectpage"]
+    "newSettings": [
+      "projectpage"
+    ]
   },
-  "tags": ["player", "recommended"],
-  "relatedAddons": ["fps", "debugger"],
-  "enabledByDefault": false
+  "tags": [
+    "player",
+    "recommended"
+  ],
+  "relatedAddons": [
+    "fps",
+    "debugger"
+  ],
+  "enabledByDefault": true
 }

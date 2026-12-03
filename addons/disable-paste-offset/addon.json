@@ -18,9 +18,14 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": ["projects"]
+      "matches": [
+        "projects"
+      ]
     }
   ],
-  "tags": ["editor", "costumeEditor"],
-  "enabledByDefault": false
+  "tags": [
+    "editor",
+    "costumeEditor"
+  ],
+  "enabledByDefault": true
 }

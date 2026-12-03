@@ -3,7 +3,8 @@
   "description": "Adds an 'Upload Sprite Sheet' option to the costume menu. Choose an image, set a tile grid, pick which tiles to import, and batch-import them as bitmap costumes.",
   "tags": [
     "editor",
-    "costumeEditor"
+    "costumeEditor",
+    "featured"
   ],
   "versionAdded": "1.40.0",
   "dynamicEnable": true,

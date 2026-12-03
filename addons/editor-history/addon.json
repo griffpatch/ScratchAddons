@@ -21,7 +21,8 @@
   ],
   "tags": [
     "editor",
-    "codeEditor"
+    "codeEditor",
+    "featured"
   ],
   "versionAdded": "1.46.0",
   "enabledByDefault": true,
