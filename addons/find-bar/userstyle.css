@@ -270,7 +270,9 @@
   color-scheme: var(--editorDarkMode-accent-colorScheme, light);
   background: var(--editorDarkMode-accent, white);
   color: var(--editorDarkMode-accent-text, #575e75);
-  box-shadow: 0 0 0 2px var(--editorDarkMode-border, #c5cbd8), 0 2px 4px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 0 0 2px var(--editorDarkMode-border, #c5cbd8),
+    0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
 .sa-find-dropdown-out:not(.visible) > .sa-find-results {

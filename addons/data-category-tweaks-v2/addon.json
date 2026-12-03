@@ -11,9 +11,7 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ],
+      "matches": ["projects"],
       "runAtComplete": false
     }
   ],
@@ -38,14 +36,7 @@
       "default": false
     }
   ],
-  "tags": [
-    "editor",
-    "codeEditor",
-    "recommended"
-  ],
-  "relatedAddons": [
-    "columns",
-    "recolor-custom-blocks"
-  ],
+  "tags": ["editor", "codeEditor", "recommended"],
+  "relatedAddons": ["columns", "recolor-custom-blocks"],
   "enabledByDefault": true
 }

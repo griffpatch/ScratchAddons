@@ -6,24 +6,16 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "userstyles": [
     {
       "url": "userstyle.css",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
-  "tags": [
-    "editor",
-    "codeEditor",
-    "featured"
-  ],
+  "tags": ["editor", "codeEditor", "featured"],
   "versionAdded": "1.46.0",
   "enabledByDefault": true,
   "settings": [

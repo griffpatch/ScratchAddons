@@ -13,9 +13,7 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "https://scratch.mit.edu/*"
-      ],
+      "matches": ["https://scratch.mit.edu/*"],
       "runAtComplete": false
     }
   ],
@@ -71,16 +69,9 @@
   ],
   "latestUpdate": {
     "version": "1.45.0",
-    "newSettings": [
-      "signingout"
-    ]
+    "newSettings": ["signingout"]
   },
-  "tags": [
-    "community",
-    "recommended"
-  ],
-  "relatedAddons": [
-    "no-sprite-confirm"
-  ],
+  "tags": ["community", "recommended"],
+  "relatedAddons": ["no-sprite-confirm"],
   "enabledByDefault": true
 }

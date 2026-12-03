@@ -7,32 +7,22 @@
       "link": "https://scratch.mit.edu/users/griffpatch/"
     }
   ],
-  "tags": [
-    "editor",
-    "costumeEditor",
-    "beta"
-  ],
+  "tags": ["editor", "costumeEditor", "beta"],
   "versionAdded": "1.45.0",
   "dynamicEnable": true,
   "dynamicDisable": true,
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
-  "libraries": [
-    "scratch-paint"
-  ],
+  "libraries": ["scratch-paint"],
   "enabledByDefault": true
 }

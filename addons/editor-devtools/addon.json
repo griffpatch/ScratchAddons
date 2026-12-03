@@ -22,24 +22,16 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "userstyles": [
     {
       "url": "../../libraries/common/cs/blockly-menu-separators.css",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "versionAdded": "1.0.0",
-  "tags": [
-    "editor",
-    "codeEditor",
-    "featured"
-  ],
+  "tags": ["editor", "codeEditor", "featured"],
   "enabledByDefault": true
 }
