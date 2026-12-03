@@ -1,149 +1,771 @@
+@import url("../../libraries/common/cs/sprite-thumbnail.css");
+@import url("../../libraries/common/cs/editor-tab-controls.css");
 @import url("../editor-theme3/compatibility.css");
 
 .sa-find-bar {
+  --sa-find-bg: var(--editorDarkMode-input, white);
+  --sa-find-fg: var(--editorDarkMode-input-text, #414961);
+  --sa-find-border: var(--editorDarkMode-border, #c5cbd8);
+  --sa-find-focus: var(--editorDarkMode-input-text, #477bc1);
+  --sa-find-panel-gutter: 0.75rem;
+  container: find-bar / inline-size;
   display: flex;
+  flex: 1 1 auto;
+  align-self: center;
   align-items: center;
-  white-space: nowrap;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  width: 100%;
-  height: 100%;
-  margin-left: 1em;
+  gap: 0.375rem;
+  min-width: 0;
+  /* Scratch's editor tabs sit slightly below the centre of the toolbar. */
+  margin-block-start: var(--sa-find-top-margin, 0.125rem);
+  margin-inline: calc(0.5rem + var(--sa-find-panel-gutter)) 0.5rem;
+  font:
+    0.75rem "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
 }
-.sa-find-bar[hidden] {
+
+.sa-find-bar[hidden],
+.sa-find-bar [hidden],
+.sa-find-info-instance-row[hidden] {
   display: none;
 }
 
+.sa-find-wrapper,
+.sa-find-input-wrap,
+.sa-find-use-filter {
+  height: var(--sa-find-control-height, 1.875rem);
+}
+
 .sa-find-wrapper {
-  overflow: visible;
   position: relative;
-  height: 2rem;
-  width: 100%;
-  max-width: 16em;
+  flex: 0 1 auto;
+  width: min(16rem, 80%);
+  min-width: 0;
 }
 
-.sa-find-dropdown-out {
-  display: block;
-  top: -6px;
-  z-index: 100;
-  width: 100%;
-  max-width: 16em;
-  position: relative;
-  padding: 4px;
-  border: none;
-  border-radius: 4px;
-  margin-top: 6px;
+.sa-find-bar:not(.has-token) .sa-find-wrapper:has(> .sa-find-dropdown-out.visible) {
+  width: min(19.2rem, 96%);
 }
 
-.sa-find-dropdown-out.visible {
-  position: absolute;
-  width: 16em;
-  box-shadow: 0px 0px 8px 1px rgba(0, 0, 0, 0.3);
-  background-color: white;
+.sa-find-bar:not(.has-token) .sa-find-wrapper:not(:hover, :focus-within) {
+  --sa-find-fg: color-mix(in srgb, var(--editorDarkMode-input-text, #414961) 82%, var(--sa-find-bg));
 }
 
-/* We need to modify Scratch styles so that the place where the find bar is injected */
-/* has actually correct size information, which is used to make the find bar not cover up controls */
+.sa-find-bar.has-token .sa-find-wrapper {
+  width: max-content;
+}
+
 [class*="gui_tab-list_"] {
   width: 100%;
 }
+
 [class*="gui_tab_"] {
   flex-grow: 0;
 }
 
-.sa-find-input {
-  width: 100%;
-  box-sizing: border-box !important;
-  /* !important required for extension, because CSS injection method (and hence order) differs from addon */
-  height: 1.5rem;
-
-  /* Change Scratch default styles */
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  padding-left: 0.4em;
+.sa-find-input-wrap {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  border: 1px solid var(--sa-find-border);
+  border-radius: 0.375rem;
+  background: var(--sa-find-bg);
+  color: var(--sa-find-fg);
 }
 
-input.sa-find-input:focus /* must be specific enough to override editor-dark-mode */ {
-  /* Change Scratch default styles */
+.sa-find-bar:not(.has-token, :focus-within) .sa-find-wrapper {
+  /* Paint the idle surface inside the focus ring's footprint, keeping the full click target. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: calc(0.375rem - 2px);
+    background: var(--sa-find-bg);
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    outline: 1px solid var(--sa-find-border);
+  }
+
+  .sa-find-input-wrap {
+    position: relative;
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+.sa-find-bar.has-token .sa-find-input-wrap {
+  column-gap: var(--sa-find-inner-gap, 0.25rem);
+  padding-inline: var(--sa-find-inner-gap, 0.25rem);
+}
+
+.sa-find-entry {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sa-find-bar input.sa-find-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   box-shadow: none;
 }
 
-.sa-find-dropdown {
-  display: none;
-  position: relative;
-  padding: 0.2em 0;
-  font-size: 0.75rem;
-  line-height: 1;
-  overflow-y: auto;
-  min-height: 128px;
-  max-height: 65vh;
-  user-select: none;
-  max-width: 100%;
-  margin-top: 6px;
-  border: none;
+.sa-find-input-wrap:focus-within {
+  outline: 2px solid var(--sa-find-focus);
+  outline-offset: -2px;
 }
 
-.sa-find-dropdown-out.visible > .sa-find-dropdown {
-  display: block;
+.sa-find-dropdown-out.visible .sa-find-input-wrap {
+  outline: 0;
+  border-color: transparent;
+}
+
+.sa-find-bar.has-token input.sa-find-input {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: none;
+}
+
+.sa-find-token {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.sa-find-token-label {
+  /* Keep the kind visible when different targets share a name. The name can fade at the end. */
+  display: flex;
+  column-gap: 0.375rem;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  padding: 0 0.25rem;
+  text-align: start;
+}
+
+.sa-find-token-type,
+.sa-find-token-name {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex: none;
+}
+
+.sa-find-token-type {
+  font-size: 0.6875rem;
+  opacity: 0.8;
+}
+
+.sa-find-token-name {
+  flex-shrink: 1;
+  max-width: 11rem;
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--sa-block-colored-text);
+}
+
+.sa-find-token-name > span {
+  flex: none;
+  white-space: pre;
+}
+
+.sa-find-token-name.is-clipped {
+  mask-image: linear-gradient(var(--sa-find-fade-direction, to right), black calc(100% - 0.875rem), transparent);
+}
+
+.sa-find-token-name:dir(rtl) {
+  --sa-find-fade-direction: to left;
+}
+
+.sa-find-bar .sa-find-scope {
+  flex: none;
+  min-inline-size: 5.75em;
+  padding-inline: 0.375rem;
+  border-radius: 0.25rem;
+}
+
+.sa-find-scope-short {
+  display: none;
+}
+
+.sa-find-use-filter {
+  flex: none;
+  box-sizing: border-box;
+  max-width: min(8.5rem, 32%);
+  field-sizing: content;
+  padding-inline: 0.375rem;
+  background: var(--sa-find-bg);
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--sa-find-border);
+  border-radius: 0.375rem;
+  color: var(--sa-find-fg);
+}
+
+@container find-bar (max-width: 23rem) {
+  .sa-find-input-wrap {
+    --sa-find-inner-gap: 0.0625rem;
+  }
+
+  .sa-find-bar .sa-find-scope {
+    min-inline-size: 3em;
+    padding-inline: 0.125rem;
+  }
+
+  .sa-find-clear-btn {
+    --sa-find-clear-padding: 0.1875rem;
+  }
+
+  .sa-find-use-filter {
+    padding-inline: 0.125rem;
+  }
+
+  .sa-find-scope > :first-child {
+    display: none;
+  }
+
+  .sa-find-scope-short {
+    display: inline;
+  }
+}
+
+@container find-bar (max-width: 18rem) {
+  /* Give the kind and name their own line in a narrow toolbar. */
+  .sa-find-token-label:has(.sa-find-token-type:not([hidden])) {
+    display: grid;
+    grid-template: 2fr 3fr / minmax(0, 1fr);
+    padding-inline: 0.125rem;
+  }
+
+  .sa-find-token-type {
+    font-size: 0.625rem;
+    white-space: nowrap;
+  }
+}
+
+/* Expand around the field without moving it or changing the height of the tab strip. */
+.sa-find-dropdown-out.visible {
+  position: absolute;
+  z-index: 100;
+  inset-block-start: calc(-1 * var(--sa-find-panel-top, 0.25rem));
+  inset-inline: 0;
+  padding-block-start: var(--sa-find-panel-top, 0.25rem);
+  border-radius: 0.375rem;
+  color-scheme: var(--editorDarkMode-accent-colorScheme, light);
+  background: var(--editorDarkMode-accent, white);
+  color: var(--editorDarkMode-accent-text, #575e75);
+  box-shadow: 0 0 0 2px var(--editorDarkMode-border, #c5cbd8), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.sa-find-dropdown-out:not(.visible) > .sa-find-results {
+  display: none;
+}
+
+.sa-find-results {
+  padding-block: 0.375rem var(--sa-find-panel-gutter);
+}
+
+.sa-find-dropdown {
+  --scroll-thumb: var(--editorDarkMode-page-compactScrollbar, #c4cbd4);
+  max-height: 65vh;
+  margin: 0;
+  padding-block: 0.2em;
+  padding-inline: var(--sa-find-panel-gutter) 0.25rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+  user-select: none;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .sa-find-results > .sa-find-dropdown {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .sa-find-dropdown::-webkit-scrollbar {
+    width: 8px;
+    background: transparent;
+  }
+  .sa-find-dropdown::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: 4px;
+  }
+  .sa-find-dropdown::-webkit-scrollbar-button {
+    display: none;
+  }
 }
 
 .sa-find-dropdown > li {
-  display: block;
-  padding: 0.5em 0.3em;
-  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  /* Scratch applies article list spacing to li elements throughout the editor. */
   margin: 0;
-  font-weight: bold;
-  text-overflow: ellipsis;
-  overflow: hidden;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  border-radius: 0.25rem;
 }
 
-.sa-find-dropdown > li > b {
-  background-color: #aaffaa;
-  color: black;
-}
-
-/* Drop down items */
-.sa-find-dropdown > li:hover,
-.sa-find-dropdown > li.sel {
-  color: var(--sa-block-text-on-bright-background);
+.sa-find-dropdown > [role="option"] {
+  font-weight: 600;
   cursor: pointer;
 }
 
-.sa-find-dropdown > li::before {
-  content: "\25CF "; /* ● */
+.sa-find-dropdown > [role="option"]:hover {
+  background: var(--editorDarkMode-accent-transparent15, rgba(0, 0, 0, 0.06));
 }
 
-.sa-find-flag {
-  color: #4cbf56;
-}
-/* .sa-find-dropdown added for specificity */
-.sa-find-dropdown > .sa-find-flag:hover,
-.sa-find-dropdown > .sa-find-flag.sel {
-  background-color: #4cbf56;
-  color: white;
+.sa-find-dropdown > [role="option"].sel {
+  background: color-mix(in srgb, var(--sa-block-bright-background) 22%, var(--editorDarkMode-accent, white));
+  color: color-mix(in srgb, var(--sa-block-colored-text) 26%, var(--editorDarkMode-accent-text, #343b50));
 }
 
-.sa-find-dropdown .sa-block-color {
+.sa-find-dropdown > .sel .sa-find-item-text {
+  --selected-ink: color-mix(in srgb, var(--sa-block-colored-text) var(--selected-ink-strength, 71%), black);
+  color: light-dark(
+    hsl(from var(--selected-ink) h calc(s * 1.3) l),
+    color-mix(in srgb, var(--sa-block-colored-text) 78%, white)
+  );
+}
+
+@media (forced-colors: active) {
+  .sa-find-dropdown > [role="option"].sel {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+.sa-find-dropdown > li[hidden] {
+  display: none;
+}
+
+.sa-find-item-text {
   color: var(--sa-block-colored-text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.sa-find-dropdown .sa-block-color:hover,
-.sa-find-dropdown .sa-block-color.sel {
-  background-color: var(--sa-block-bright-background);
+
+.sa-find-item-name {
+  display: flex;
+  column-gap: 0.25em;
+}
+
+.sa-find-item-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sa-find-item-name > span + span {
+  flex-shrink: 0;
+  max-width: 50%;
+}
+
+.sa-find-item-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-find-item-text b,
+.sa-find-item-sprite b {
+  background: #aaffaa;
+  color: black;
+  padding: 0.1em 0.2em;
+  border-radius: 0.15rem;
+}
+
+.sa-find-dropdown > .sa-find-heading {
+  margin-block: 0.5em;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.sa-find-dropdown > .sa-find-heading:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0.35em;
+}
+
+.sa-find-heading::before,
+.sa-find-heading::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px solid var(--sa-find-border);
+}
+
+.sa-find-nav-controls,
+.sa-find-carousel {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+}
+
+.sa-find-bar button,
+.sa-find-occurrence {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sa-find-bar button:hover:not(:disabled, .sa-sprite-thumbnail) {
+  background: var(--editorDarkMode-input-transparent25, rgba(0, 0, 0, 0.075));
+}
+
+.sa-find-bar button:focus-visible,
+.sa-find-bar select:focus-visible,
+.sa-find-occurrence:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.sa-find-carousel button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.sa-find-bar .sa-find-clear-btn {
+  padding-block: 0;
+  padding-inline: var(--sa-find-clear-padding, 0.375rem);
+  font-size: 1.125rem;
 }
 
 .sa-find-carousel {
-  font-weight: normal;
-  position: absolute;
-  right: 0;
-  white-space: nowrap;
-  background-color: inherit;
-  z-index: 1;
+  position: relative;
+  align-self: center;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--sa-block-bright-background);
+  color: var(--sa-block-text-on-bright-background);
+}
+
+.sa-find-bar .sa-find-carousel-control {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
   padding: 0;
+  border-radius: inherit;
 }
 
-.sa-find-carousel-control {
-  padding: 0 6px;
+.sa-find-carousel-control::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.625rem;
+  background: currentColor;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 
-.sa-find-carousel-control:hover {
-  color: #ffff80;
+.sa-find-carousel-control:last-of-type::before {
+  transform: rotate(180deg);
+}
+
+.sa-find-bar .sa-find-carousel-count {
+  padding: 0 0.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Let tiles cross the stage divider while keeping the rest of the toolbar at its usual depth. */
+.sa-find-bar:has(.sa-find-sprite-handoff.browsing) {
+  z-index: 100;
+}
+
+/* Only the tiles and their backing move. The hover band spans the editor. */
+.sa-find-sprite-handoff {
+  --sa-find-origin: calc(var(--sa-sprite-tile-width) * 1.25);
+  position: absolute;
+  z-index: 2;
+  top: calc(50% + var(--sa-find-control-height, 1.875rem) / 2 - 2px);
+  left: calc(50% - var(--sa-find-origin));
+  width: calc(var(--sa-sprite-tile-width) * 2.5);
+  pointer-events: none;
+  overflow: clip;
+  padding-block: 3px;
+  mask-image: linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
+}
+.sa-find-sprite-handoff.browsing {
+  --sa-find-origin: var(--sa-find-row-origin);
+  top: calc(50% + var(--sa-find-control-height, 1.875rem) / 2 + 1px);
+  width: 100vw;
+  padding-block: 4px;
+}
+.sa-find-sprite-strip {
+  display: flex;
+  direction: ltr;
+  width: var(--sa-sprite-tile-step);
+  margin-left: calc(var(--sa-find-origin) - var(--sa-sprite-tile-step) / 2);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+.sa-find-sprite-handoff.browsing .sa-find-sprite-strip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4px auto -4px -1px;
+  width: calc(var(--sa-sprite-tile-step) * var(--sa-find-tile-count) + 2px);
+  box-sizing: border-box;
+  background: var(--editorDarkMode-page, #e5f0ff);
+  border: 1px solid var(--sa-find-border);
+  border-radius: 0.5rem;
+}
+.sa-find-sprite-tile {
+  opacity: 0;
+  transition: opacity 70ms;
+}
+.sa-find-sprite-tile[aria-current],
+.sa-find-sprite-handoff.browsing .sa-find-sprite-tile {
+  pointer-events: auto;
+  opacity: 1;
+}
+.sa-find-sprite-handoff.moving .sa-find-sprite-tile {
+  opacity: 1;
+}
+.sa-find-sprite-tile:hover:not(:disabled) {
+  border-color: var(--sa-sprite-tile-ring);
+}
+.sa-find-sprite-tile[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  box-sizing: border-box;
+  min-width: 14px;
+  padding-inline: 3px;
+  border-radius: 1rem;
+  outline: 1px solid currentColor;
+  background: #7045ad;
+  color: white;
+  font:
+    700 10px/14px "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  pointer-events: none;
+}
+/* Gold needs a deeper ink against its own selection tint. */
+.sa-block-color-events {
+  --selected-ink-strength: 48%;
+}
+
+.sa-block-color-events > .sa-find-item-text {
+  color: light-dark(color-mix(in srgb, var(--sa-block-colored-text) 71%, black), var(--sa-block-colored-text));
+}
+
+.sa-find-item-sprite {
+  max-width: 28%;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: normal;
+  color: color-mix(in srgb, var(--sa-find-fg) 80%, var(--sa-find-bg));
+}
+.sa-find-dropdown > :not(:hover, .sel) > .sa-find-destination {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-find-sprite-tile {
+    transition: none;
+  }
+}
+
+/* â”€â”€ Carousel info panel (click-triggered table) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.sa-find-info-panel {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  background: var(--editorDarkMode-accent, white);
+  color: var(--editorDarkMode-accent-text, #575e75);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  outline: 2px solid rgba(196, 204, 217, 0.57);
+  padding: 6px 4px;
+  z-index: 99999;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+.sa-find-info-table {
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.sa-find-info-table th,
+.sa-find-info-table td {
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.sa-find-info-table td:first-child {
+  text-align: left;
+}
+
+.sa-find-info-col-header {
+  font-weight: 600;
+  color: inherit;
+  font-size: 0.7rem;
+}
+
+.sa-find-info-col-header label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.sa-find-info-sprite-cell {
+  text-align: left;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sa-find-info-sprite-cell label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: inherit;
+}
+
+.sa-find-info-checkbox {
+  cursor: pointer;
+  accent-color: #4c97ff;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.sa-find-info-count-cell {
+  color: inherit;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-find-info-count-zero {
+  opacity: 0.3;
+}
+
+.sa-find-info-table tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+/* â”€â”€ Instances table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.sa-find-info-divider {
+  border: none;
+  border-top: 1px solid #e0e4ec;
+  margin: 5px 4px 3px;
+}
+
+.sa-find-info-instances-wrap {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.sa-find-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-find-pages button {
+  border: 0;
+  border-radius: 3px;
+  background: var(--editorDarkMode-tabInactive, #e9eef5);
+  color: inherit;
+  font: inherit;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.sa-find-pages button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sa-find-info-instances-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.sa-find-info-instances-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--editorDarkMode-accent, white);
+  font-weight: 600;
+  color: inherit;
+  font-size: 0.7rem;
+  padding: 2px 8px 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sa-find-occurrence {
+  cursor: pointer;
+  padding: 0;
+  max-width: 100%;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sa-find-info-instance-row:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.sa-find-info-inst-sprite,
+.sa-find-info-inst-hat,
+.sa-find-info-inst-block {
+  padding: 3px 8px;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.sa-find-info-inst-sprite {
+  font-weight: 600;
 }

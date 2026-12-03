@@ -129,7 +129,7 @@
   padding: 0 0.5rem;
 }
 [class*="gui_body-wrapper_"] [class*="sprite-info_sprite-info"] [class*="input_input-form"]:focus,
-[class*="gui_body-wrapper_"] [class*="gui_tabs"] [class*="input_input-form"]:focus {
+[class*="gui_body-wrapper_"] [class*="gui_tabs"] [class*="input_input-form"]:focus:where(:not(.sa-find-input)) {
   box-shadow: 0 0 0 0.125rem var(--editorDarkMode-primary-transparent35, hsl(260deg 60% 60% / 35%));
 }
 [class*="gui_body-wrapper_"] [class*="sprite-selector-item_is-selected"],
@@ -300,13 +300,9 @@ input.sa-search-sprites-box {
 }
 
 .sa-find-bar {
-  align-self: center;
-}
-.sa-find-wrapper {
-  height: 20px;
-}
-.sa-find-dropdown-out {
-  margin-top: 0;
+  --sa-find-control-height: 1.625rem;
+  --sa-find-panel-top: 0px;
+  --sa-find-top-margin: 0;
 }
 
 /* Code tab */

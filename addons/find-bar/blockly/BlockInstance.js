@@ -1,9 +1,7 @@
-/**
- * Encapsulates a block (either in this sprite or another / Blockly, or native JSON block
- */
+/** Identifies a block independently of the currently rendered Blockly workspace. */
 export default class BlockInstance {
-  constructor(target, block) {
-    this.targetId = target.id;
-    this.id = block.id;
+  constructor(targetId, id) {
+    this.targetId = targetId;
+    this.id = id;
   }
 }

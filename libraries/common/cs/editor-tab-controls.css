@@ -1,0 +1,9 @@
+/* Controls share the banner with the tablist. Scratch and addon tabs stay inside the list. */
+[class*="gui_tabs_"] > :has(> .sa-editor-tab-control) {
+  display: flex;
+  container: editor-tab-controls / inline-size;
+}
+
+[class*="gui_tab-list_"]:has(~ .sa-editor-tab-control) {
+  width: auto;
+}

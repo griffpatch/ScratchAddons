@@ -400,7 +400,8 @@ export default class Tab extends Listenable {
    * afterGreenFlag - after the green flag
    * afterStopButton - after the stop button
    * afterCopyLinkButton - after the copy link button, shown below project descriptions
-   * afterSoundTab - after the sound tab in editor
+   * afterSoundTab - additional editor tabs after Sounds
+   * editorTabControls - toolbar controls beside the editor tablist
    * forumsBeforePostReport - before the report button in forum posts
    * forumsAfterPostReport - after the report button in forum posts
    * beforeRemixButton - before the remix button in project page
@@ -504,8 +505,12 @@ export default class Tab extends Listenable {
       afterSoundTab: {
         element: () => q("[class*='react-tabs_react-tabs__tab-list_']"),
         from: () => [q("[class*='react-tabs_react-tabs__tab-list_']").children[2]],
-        // Element used in find-bar addon
-        until: () => [q(".sa-find-bar")],
+        until: () => [],
+      },
+      editorTabControls: {
+        element: () => q("[class*='gui_tab-list_']")?.parentElement,
+        from: () => [q("[class*='gui_tab-list_']")],
+        until: () => [],
       },
       forumsBeforePostReport: {
         element: () => scope.querySelector(".postfootright > ul"),

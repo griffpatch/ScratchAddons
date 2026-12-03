@@ -1,0 +1,65 @@
+{
+  "name": "Editor history",
+  "description": "Return to previous code views with Ctrl+Left and Ctrl+Right. See where Undo and Redo change scripts and optionally keep each sprite's edit history.",
+  "dynamicEnable": true,
+  "dynamicDisable": true,
+  "userscripts": [
+    {
+      "url": "userscript.js",
+      "matches": ["projects"]
+    }
+  ],
+  "userstyles": [
+    {
+      "url": "userstyle.css",
+      "matches": ["projects"]
+    }
+  ],
+  "tags": ["editor", "codeEditor"],
+  "versionAdded": "1.46.0",
+  "enabledByDefault": false,
+  "settings": [
+    {
+      "name": "Show Back and Forward buttons",
+      "id": "view-buttons",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Show sprite thumbnails when Back or Forward changes sprite",
+      "id": "sprite-transition",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Show Undo and Redo buttons",
+      "id": "edit-buttons",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Scroll the changed blocks into view",
+      "id": "frame-edits",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Highlight the blocks or fields changed by Undo and Redo",
+      "id": "flash-edits",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Animate moved blocks during Undo and Redo",
+      "id": "animate-moves",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "Remember Undo and Redo separately for each sprite",
+      "id": "sprite-history",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

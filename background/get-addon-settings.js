@@ -111,6 +111,17 @@ chrome.storage.sync.get([...ADDON_SETTINGS_KEYS, "addonsEnabled"], (storageItems
     // the available settings in some addons between versions)
     let madeAnyChanges = false;
 
+    // Carry the opt-in per-sprite preference over from Find Bar.
+    if (addonSettings["find-bar"]?.["sprite-history"] !== undefined) {
+      if (addonSettings["find-bar"]["sprite-history"]) {
+        addonSettings["editor-history"] ??= {};
+        addonSettings["editor-history"]["sprite-history"] ??= true;
+        addonsEnabled["editor-history"] ??= addonsEnabled["find-bar"] !== false;
+      }
+      delete addonSettings["find-bar"]["sprite-history"];
+      madeAnyChanges = true;
+    }
+
     if (addonsEnabled["editor-devtools"] === true && addonsEnabled["move-to-top-bottom"] === undefined) {
       // Existing editor-devtools users should have move-to-top-bottom enabled.
       addonsEnabled["move-to-top-bottom"] = true;

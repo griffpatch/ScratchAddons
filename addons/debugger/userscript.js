@@ -3,7 +3,7 @@ import createLogsTab from "./logs.js";
 import createThreadsTab from "./threads.js";
 import createPerformanceTab from "./performance.js";
 import createTimingTab from "./timing/createTimingTab.js";
-import Utils from "../find-bar/blockly/Utils.js";
+import BlockNavigation from "../../libraries/common/cs/block-navigation.js";
 import addSmallStageClass from "../../libraries/common/cs/small-stage.js";
 
 const removeAllChildren = (element) => {
@@ -345,6 +345,7 @@ export default async function ({ addon, console, msg }) {
     }
   };
 
+  const navigation = new BlockNavigation(addon);
   const goToBlock = (blockId) => {
     const workspace = addon.tab.traps.getWorkspace();
     const block = workspace.getBlockById(blockId);
@@ -353,7 +354,7 @@ export default async function ({ addon, console, msg }) {
     // Don't scroll to blocks in the flyout
     if (block.workspace.isFlyout) return;
 
-    new Utils(addon).scrollBlockIntoView(blockId);
+    navigation.scrollBlockIntoView(blockId);
   };
 
   /**

@@ -1,6 +1,6 @@
-import Utils from "../find-bar/blockly/Utils.js";
+import BlockNavigation from "../../libraries/common/cs/block-navigation.js";
 export default async function ({ addon, msg, console }) {
-  const utils = new Utils(addon);
+  const utils = new BlockNavigation(addon);
 
   const Blockly = await addon.tab.traps.getBlockly();
 
@@ -13,8 +13,8 @@ export default async function ({ addon, msg, console }) {
         let label = root.getChildren()[0];
         let procCode = label.getProcCode();
         if (procCode && procCode === findProcCode) {
-          // Found... navigate to it!
           utils.scrollBlockIntoView(root);
+          return;
         }
       }
     }
@@ -22,17 +22,16 @@ export default async function ({ addon, msg, console }) {
 
   Object.defineProperty(Blockly.Gesture.prototype, "jumpToDef", {
     get() {
-      return !addon.self.disabled;
+      return !addon.self.disabled && !Blockly.Gesture.prototype.exploreBlocks;
     },
   });
 
-  const _doBlockClick = Blockly.Gesture.prototype.doBlockClick;
-  Blockly.Gesture.prototype.doBlockClick = function () {
-    const event = this.mostRecentEvent;
-    if (!addon.self.disabled && (event.button === 1 || event.shiftKey)) {
-      // Wheel button...
-      // Intercept clicks to allow jump to...?
-      let block = this.startBlock;
+  const doBlockClickMethodName = Blockly.registry ? "doBlockClick" : "doBlockClick_";
+  const originalBlockClick = Blockly.Gesture.prototype[doBlockClickMethodName];
+  Blockly.Gesture.prototype[doBlockClickMethodName] = function (...args) {
+    const event = Blockly.registry ? this.mostRecentEvent : this.mostRecentEvent_;
+    if (this.jumpToDef && event && (event.button === 1 || event.shiftKey)) {
+      let block = Blockly.registry ? this.startBlock : this.startBlock_;
       for (; block; block = block.getSurroundParent()) {
         if (block.type === "procedures_call") {
           jumpToBlockDefinition(block);
@@ -41,17 +40,20 @@ export default async function ({ addon, msg, console }) {
       }
     }
 
-    _doBlockClick.call(this);
+    return originalBlockClick.apply(this, args);
   };
 
   addon.tab.createBlockContextMenu(
     (items, block) => {
       if (!addon.self.disabled && block.type === "procedures_call") {
-        items.push({
-          enabled: true,
-          text: msg("to-def"),
-          callback: () => jumpToBlockDefinition(block),
-        });
+        // Check if find-bar is active via its Blockly.Gesture property
+        if (Blockly.Gesture.prototype.jumpToDef) {
+          items.push({
+            enabled: true,
+            text: msg("to-def"),
+            callback: () => jumpToBlockDefinition(block),
+          });
+        }
       }
       return items;
     },

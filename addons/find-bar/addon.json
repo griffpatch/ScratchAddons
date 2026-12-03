@@ -1,6 +1,6 @@
 {
   "name": "Editor find bar",
-  "description": "Adds a find bar to find and jump to scripts, costumes and sounds next to the sounds tab. Use Ctrl+Left and Ctrl+Right in the code area to navigate to previous or next visited position after using the find bar.",
+  "description": "Adds a find bar to find and jump to scripts, costumes and sounds next to the sounds tab.",
   "credits": [
     {
       "name": "griffpatch"
@@ -26,5 +26,13 @@
   ],
   "versionAdded": "1.28.0",
   "tags": ["editor", "codeEditor", "costumeEditor", "recommended"],
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "settings": [
+    {
+      "name": "Show sprite thumbnails when navigating matches",
+      "id": "sprite-row",
+      "type": "boolean",
+      "default": true
+    }
+  ]
 }
