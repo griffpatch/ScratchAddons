@@ -79,9 +79,11 @@ export const createPaintToolbarController = ({
       ? [...nativeDisabledButton.classList].find((className) => className.includes("mod-disabled")) ?? ""
       : "";
 
-    for (const item of inlineSection.querySelectorAll(inlineItemSelector)) {
-      if (nativeButton) item.classList.add(...nativeButton.classList);
-      if (disabledClass) item.classList.add(disabledClass);
+    // Native buttons have their own disabled state. The addon updates its
+    // buttons from the selection, even when a label update triggers this observer.
+    if (nativeButton) {
+      const buttonClasses = [...nativeButton.classList].filter((className) => !className.includes("mod-disabled"));
+      for (const item of inlineSection.querySelectorAll(inlineItemSelector)) item.classList.add(...buttonClasses);
     }
     for (const icon of inlineSection.querySelectorAll(inlineIconSelector)) {
       if (nativeIcon) icon.classList.add(...nativeIcon.classList);
