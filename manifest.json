@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Scratch Addons (griffpatch)",
   "description": "__MSG_extensionDescription__",
-  "version": "1.46.0.4",
-  "version_name": "1.46.0.4-griffpatch-prerelease",
+  "version": "1.46.0.5",
+  "version_name": "1.46.0.5-griffpatch-prerelease",
   "default_locale": "en",
   "background": {
     "service_worker": "background/background.js",
