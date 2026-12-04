@@ -111,11 +111,12 @@ chrome.storage.sync.get([...ADDON_SETTINGS_KEYS, "addonsEnabled"], (storageItems
     // the available settings in some addons between versions)
     let madeAnyChanges = false;
 
-    // Carry the opt-in per-sprite preference over from Find Bar.
-    if (addonSettings["find-bar"]?.["sprite-history"] !== undefined) {
-      if (addonSettings["find-bar"]["sprite-history"]) {
-        addonSettings["editor-history"] ??= {};
-        addonSettings["editor-history"]["sprite-history"] ??= true;
+    // Carry the per-sprite history preference over from Find Bar.
+    const findBarSpriteHistory = addonSettings["find-bar"]?.["sprite-history"];
+    if (findBarSpriteHistory !== undefined) {
+      addonSettings["editor-history"] ??= {};
+      addonSettings["editor-history"]["sprite-history"] ??= findBarSpriteHistory;
+      if (findBarSpriteHistory) {
         addonsEnabled["editor-history"] ??= addonsEnabled["find-bar"] !== false;
       }
       delete addonSettings["find-bar"]["sprite-history"];

@@ -67,7 +67,7 @@
       "name": "Remember Undo and Redo separately for each sprite",
       "id": "sprite-history",
       "type": "boolean",
-      "default": false
+      "default": true
     }
   ]
 }
