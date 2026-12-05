@@ -9,17 +9,12 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "dynamicEnable": true,
   "dynamicDisable": true,
   "versionAdded": "1.19.0",
-  "tags": [
-    "editor",
-    "codeEditor"
-  ],
+  "tags": ["editor", "codeEditor"],
   "enabledByDefault": true
 }

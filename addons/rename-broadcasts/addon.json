@@ -10,17 +10,11 @@
       "name": "GarboMuffin"
     }
   ],
-  "tags": [
-    "editor",
-    "codeEditor",
-    "featured"
-  ],
+  "tags": ["editor", "codeEditor", "featured"],
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "versionAdded": "1.29.0",

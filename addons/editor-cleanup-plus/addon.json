@@ -40,16 +40,10 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "versionAdded": "1.43.0",
-  "tags": [
-    "editor",
-    "codeEditor",
-    "featured"
-  ],
+  "tags": ["editor", "codeEditor", "featured"],
   "enabledByDefault": true
 }

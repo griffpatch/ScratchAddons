@@ -15,21 +15,13 @@
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "dynamicEnable": true,
   "dynamicDisable": true,
   "versionAdded": "1.21.0",
-  "tags": [
-    "editor",
-    "codeEditor",
-    "featured"
-  ],
-  "relatedAddons": [
-    "block-cherry-picking"
-  ],
+  "tags": ["editor", "codeEditor", "featured"],
+  "relatedAddons": ["block-cherry-picking"],
   "enabledByDefault": true
 }

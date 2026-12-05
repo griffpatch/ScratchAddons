@@ -33,32 +33,21 @@
       "link": "https://scratch.mit.edu/users/Chrome_Cat/"
     }
   ],
-  "tags": [
-    "editor",
-    "costumeEditor",
-    "featured"
-  ],
+  "tags": ["editor", "costumeEditor", "featured"],
   "versionAdded": "1.46.0",
   "enabledByDefault": true,
-  "libraries": [
-    "scratch-paint",
-    "tinycolor2"
-  ],
+  "libraries": ["scratch-paint", "tinycolor2"],
   "userscripts": [
     {
       "url": "userscript.js",
-      "matches": [
-        "projects"
-      ],
+      "matches": ["projects"],
       "runAtComplete": false
     }
   ],
   "userstyles": [
     {
       "url": "style.css",
-      "matches": [
-        "projects"
-      ]
+      "matches": ["projects"]
     }
   ],
   "dynamicEnable": true,
