@@ -37,44 +37,25 @@ function blockColor(opcode, style) {
   return colors[category] ?? (coreColors.has(category) ? category : "pen");
 }
 
-function readTemplate(block, source, msg) {
+// Blockly orders the fields and inputs for the current language, including extension blocks.
+function templateText(block, msg, fieldText, inputText) {
   const parts = [];
   for (const input of block.inputList) {
     for (const field of input.fieldRow) {
-      if (field.name) {
-        const name = field.name;
-        let placeholder = "[…]";
-        if (name === "VARIABLE" || name === "LIST") placeholder = "[" + msg("token-" + name.toLowerCase()) + "]";
-        else if (operationFields[block.type] === name) {
-          const value = fieldValue(source, name);
-          const option = field.getOptions?.(false).find(([, id]) => id === value);
-          placeholder = String(source.getField?.(name)?.getText() ?? option?.[0] ?? value ?? "…");
-        }
-        parts.push({ field: name, placeholder });
-      } else {
-        const text = field.getText().trim();
-        if (block.type === "motion_turnleft" && !text) parts.push(msg("/_general/blocks/anticlockwise"));
-        else if (block.type === "motion_turnright" && !text) parts.push(msg("/_general/blocks/clockwise"));
-        else if (text) parts.push(text);
-      }
+      let text = field.name ? fieldText(field) : field.getText().trim();
+      if (!text && block.type === "motion_turnleft") text = msg("/_general/blocks/anticlockwise");
+      if (!text && block.type === "motion_turnright") text = msg("/_general/blocks/clockwise");
+      if (text !== "") parts.push(text);
     }
-    if (input.type === 1) {
-      const placeholder = input.connection.getCheck()?.includes("Boolean") ? "<>" : "()";
-      parts.push({ input: input.name, placeholder });
-    }
+    if (input.type === 1) parts.push(inputText(input));
   }
-  return parts;
+  return parts.join(" ");
 }
 
-export function formatBlockParts(parts, block, inputText) {
-  return parts
-    .map((part) => {
-      if (typeof part === "string") return part;
-      if (block && part.field) return block.fields?.[part.field]?.value ?? part.placeholder;
-      if (inputText && part.input) return inputText(part.input);
-      return part.placeholder;
-    })
-    .join(" ");
+export function menuText(field, value) {
+  if (field && field.getValue() === value) return field.getText();
+  const label = field?.getOptions?.(false).find(([, id]) => id === value)?.[0];
+  return typeof label === "string" ? label : String(value ?? "…");
 }
 
 /** Describe a project block using its translated palette example, or the clicked Blockly block itself. */
@@ -87,9 +68,18 @@ export function describeBlockType(opcode, block, messages, msg, example = block)
     return { label: msg(opcode === "data_variable" ? "token-variable" : "token-list"), color };
   }
   if (example?.inputList) {
-    const parts = readTemplate(example, block, msg);
-    const label = formatBlockParts(parts);
-    if (label) return { label, color, parts };
+    const label = templateText(
+      example,
+      msg,
+      (field) => {
+        if (field.name === "VARIABLE" || field.name === "LIST")
+          return "[" + msg("token-" + field.name.toLowerCase()) + "]";
+        if (operationFields[opcode] === field.name) return menuText(field, fieldValue(block, field.name));
+        return "[…]";
+      },
+      (input) => (input.connection.getCheck()?.includes("Boolean") ? "<>" : "()")
+    );
+    if (label) return { label, color };
   }
   const messageKey = opcode.toUpperCase().replace(/^OPERATOR_/, "OPERATORS_");
   const message = messages[messageKey];

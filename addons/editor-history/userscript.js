@@ -30,7 +30,7 @@ export default async function ({ addon, msg }) {
     if (typeof item?.callback !== "function") continue;
     const original = item.callback;
     item.callback = function (scope, ...args) {
-      if (controls?.canPreview && scope.workspace === controls.workspace) return controls.edit(redo);
+      if (controls?.canPreview() && scope.workspace === controls.workspace) return controls.edit(redo);
       return original.call(this, scope, ...args);
     };
   }

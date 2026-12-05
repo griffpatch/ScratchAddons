@@ -2,7 +2,6 @@ import { SpriteHandoff } from "./sprite-handoff.js";
 import BlockFlasher from "../../libraries/common/cs/block-flasher.js";
 import BlockInstance from "./blockly/BlockInstance.js";
 import BlockNavigation from "../../libraries/common/cs/block-navigation.js";
-import UsagesPanel from "./usages-panel.js";
 import { button, MatchPages, pageSize } from "./finder-controls.js";
 import { isCloneBlock, isSearchableBlock } from "./blockTypes.js";
 import {
@@ -33,6 +32,11 @@ export default async function ({ addon, msg }) {
       ["read", "reads"],
       ["set", "sets"],
       ["change", "changes"],
+      ["use", "other"],
+    ],
+    list: [
+      ["read", "reads"],
+      ["modify", "edits"],
     ],
     broadcast: [
       ["send", "sends"],
@@ -66,10 +70,6 @@ export default async function ({ addon, msg }) {
 
   function wrapMatchIndex(index, direction, total) {
     return (index + direction + total) % total;
-  }
-
-  function formatMatchCount(index, total) {
-    return (total ? index + 1 : 0) + " / " + total;
   }
 
   function renderResultLabel(textSpan, result, matches) {
@@ -215,7 +215,7 @@ export default async function ({ addon, msg }) {
       this.useFilter.setAttribute("aria-label", msg("filter-usages"));
       this.useFilter.hidden = true;
       this.useFilter.addEventListener("change", () => {
-        this.carousel.activeSubTypeFilters = new Set(this.useFilter.value ? [this.useFilter.value] : []);
+        this.carousel.usageFilter = this.useFilter.value;
         this.carousel.updateFilters();
       });
 
@@ -241,7 +241,9 @@ export default async function ({ addon, msg }) {
     }
 
     updateScopeLabel() {
-      this.shortScope.textContent = msg(this.allSprites ? "scope-all-short" : "scope-sprite-short");
+      this.shortScope.textContent = this.allSprites
+        ? addon.tab.scratchMessage("gui.library.allTag")
+        : msg("scope-sprite-short");
       const current = msg(this.allSprites ? "scope-all-sprites" : "scope-this-sprite");
       const next = msg(this.allSprites ? "scope-this-sprite" : "scope-all-sprites");
       this.scopeLabel.textContent = current;
@@ -418,6 +420,9 @@ export default async function ({ addon, msg }) {
           }
         } else if (e.key === "Backspace") {
           this.resumeSearch(this.previousQuery);
+        } else if (e.target === this.carousel.count && e.key === " ") {
+          // Scratch handles Space globally before the browser can activate the button.
+          if (!e.repeat) this.carousel.count.click();
         } else if (e.target !== this.findInput && e.key.length === 1 && e.key !== " ") {
           this.findInput.focus({ preventScroll: true });
           this.findInput.value = e.key;
@@ -494,19 +499,7 @@ export default async function ({ addon, msg }) {
         this.useFilter.dataset.kind = kind;
       }
 
-      // The usages panel can select several types. Reflect that combination without
-      // discarding it just because the compact toolbar shows one preset at a time.
-      const active = [...this.carousel.activeSubTypeFilters];
-      const preset = !active.length || (active.length === 1 && filters.some(([key]) => key === active[0]));
-      let custom = this.useFilter.querySelector('option[value="custom"]');
-      if (!preset && !custom) {
-        custom = new Option(msg("filter-custom-uses"), "custom");
-        custom.disabled = true;
-        this.useFilter.add(custom);
-      } else if (preset) {
-        custom?.remove();
-      }
-      this.useFilter.value = preset ? active[0] ?? "" : "custom";
+      this.useFilter.value = this.carousel.usageFilter;
     }
 
     clearToken() {
@@ -567,7 +560,7 @@ export default async function ({ addon, msg }) {
         !this.findBarOuter.hidden
       ) {
         const focused = document.activeElement;
-        if (this.findBarOuter.contains(focused) || this.carousel.infoPanel.el?.contains(focused)) {
+        if (this.findBarOuter.contains(focused)) {
           this.hideDropDown();
           this.resumeSearch("");
         } else {
@@ -702,6 +695,15 @@ export default async function ({ addon, msg }) {
     sound: "sounds",
     text: "text",
     block: "blocks",
+  };
+
+  // Reuse Scratch's palette and tab names for the sections that match them.
+  const scratchGroupLabels = {
+    events: () => Blockly.Msg.CATEGORY_EVENTS,
+    define: () => Blockly.Msg.CATEGORY_MYBLOCKS,
+    "variables-local": () => Blockly.Msg.CATEGORY_VARIABLES,
+    costumes: () => addon.tab.scratchMessage("gui.gui.costumesTab"),
+    sounds: () => addon.tab.scratchMessage("gui.gui.soundsTab"),
   };
 
   const colorsByClass = {
@@ -843,7 +845,7 @@ export default async function ({ addon, msg }) {
           const heading = this.el.appendChild(document.createElement("li"));
           heading.className = "sa-find-heading";
           heading.setAttribute("role", "presentation");
-          heading.textContent = msg("group-" + group);
+          heading.textContent = scratchGroupLabels[group]?.() ?? msg("group-" + group);
         }
 
         const row = this.el.appendChild(document.createElement("li"));
@@ -907,35 +909,16 @@ export default async function ({ addon, msg }) {
       this.isDirty = false;
       this.highlighter = new BlockHighlighter();
       this.singleOutlineTargetId = null;
-      this.activeSubTypeFilters = new Set();
-      this.activeSpriteFilters = new Set();
-      this.infoPanel = new UsagesPanel(this, msg);
+      this.usageFilter = "";
     }
 
     get currentOccurrence() {
       return this.blocks[this.idx];
     }
 
-    getBlockOpcode(block) {
-      return this.utils.vm.runtime.getTargetById(block.targetId)?.blocks.getBlock(block.id)?.opcode;
-    }
-
-    /**
-     * Returns the sub-type key for a block within a given carousel item cls,
-     * used for filter chip grouping. Returns null for cls values with no sub-types.
-     */
+    // Classify an occurrence only when the toolbar is filtering by usage.
     getSubTypeKey(block, cls) {
-      if (
-        cls !== "var" &&
-        cls !== "VAR" &&
-        cls !== "list" &&
-        cls !== "LIST" &&
-        cls !== "broadcast" &&
-        cls !== "define"
-      ) {
-        return null;
-      }
-      const opcode = this.getBlockOpcode(block);
+      const opcode = this.utils.vm.runtime.getTargetById(block.targetId)?.blocks.getBlock(block.id)?.opcode;
       if (!opcode) return null;
       if (cls === "var" || cls === "VAR") {
         if (opcode === "data_setvariableto") return "set";
@@ -964,13 +947,9 @@ export default async function ({ addon, msg }) {
 
     applyFilters(occurrence = this.currentOccurrence) {
       const { cls, occurrences } = this.result;
-      const spriteIds = this.activeSpriteFilters;
-      const subTypes = this.activeSubTypeFilters;
-      this.blocks = occurrences.filter(
-        (block) =>
-          (!spriteIds.size || spriteIds.has(block.targetId)) &&
-          (!subTypes.size || subTypes.has(this.getSubTypeKey(block, cls)))
-      );
+      this.blocks = this.usageFilter
+        ? occurrences.filter((block) => this.getSubTypeKey(block, cls) === this.usageFilter)
+        : occurrences;
       let index = this.blocks.findIndex((block) => sameOccurrence(block, occurrence));
       if (index < 0 && occurrence && !this.utils.vm.runtime.getTargetById(occurrence.targetId)) {
         const targetId = this.utils.getEditingTarget()?.id;
@@ -1105,22 +1084,8 @@ export default async function ({ addon, msg }) {
       // filter so changing the scope again can restore the same search.
       this.result = updated ?? { ...previous, count: 0, firstOccurrence: undefined, occurrences: [] };
       this.isDirty = false;
-      const spriteIds = new Set(this.result.occurrences.map((block) => block.targetId));
-      for (const sprite of this.activeSpriteFilters) {
-        if (!spriteIds.has(sprite)) this.activeSpriteFilters.delete(sprite);
-      }
-      if (!usageFilters[tokenKind[this.result.cls]]) {
-        const subTypes = new Set(this.result.occurrences.map((block) => this.getSubTypeKey(block, this.result.cls)));
-        for (const subType of this.activeSubTypeFilters) {
-          if (!subTypes.has(subType)) this.activeSubTypeFilters.delete(subType);
-        }
-      }
       this.applyFilters(current);
       this.findBar.showToken();
-      if (this.infoPanel.isVisible()) {
-        this.infoPanel.remove();
-        if (this.result.occurrences.length) this.infoPanel.show(this.count);
-      }
     }
 
     updateFilters() {
@@ -1128,7 +1093,6 @@ export default async function ({ addon, msg }) {
       else {
         this.applyFilters();
         this.findBar.syncUseFilter();
-        if (this.infoPanel.isVisible()) this.infoPanel.updateFilters();
       }
       this.jumpToCurrent();
     }
@@ -1138,17 +1102,12 @@ export default async function ({ addon, msg }) {
       this.el.className = "sa-find-carousel";
 
       this.previous = button(this.el, "sa-find-carousel-control", "", msg("previous-match"), () => this.navigate(-1));
-      this.count = button(this.el, "sa-find-carousel-count", "", msg("show-usages"), () => {
+      this.count = button(this.el, "sa-find-carousel-count", "", null, () => {
         this.handoff.dismiss();
-        const wasOpen = this.infoPanel.isVisible();
         if (this.isDirty) this.refresh();
-        if (!this.result?.occurrences.length) return;
-        if (wasOpen) this.infoPanel.hide();
-        else this.infoPanel.show(this.count);
+        this.jumpToCurrent({ showSpriteTransition: false });
       });
       this.count.id = "sa-find-match-count";
-      this.count.setAttribute("aria-expanded", "false");
-      this.count.setAttribute("aria-controls", "sa-find-usage-panel");
       this.next = button(this.el, "sa-find-carousel-control", "", msg("next-match"), () => this.navigate(1));
       this.handoff = new SpriteHandoff(this.el, this.utils.vm.runtime, msg, (id) => {
         if (this.isDirty) this.refresh();
@@ -1158,13 +1117,12 @@ export default async function ({ addon, msg }) {
     }
 
     updateControls() {
-      const count = formatMatchCount(this.idx, this.blocks.length);
+      const total = this.blocks.length;
+      const count = (total ? this.idx + 1 : 0) + " / " + total;
+      this.count.dataset.maxCount = total + " / " + total;
       this.count.textContent = count;
-      this.count.disabled = !this.result.occurrences.length;
-      this.count.setAttribute(
-        "aria-label",
-        this.count.disabled ? msg("no-results") : msg("show-usages-count", { count })
-      );
+      this.count.disabled = !this.currentOccurrence;
+      this.count.setAttribute("aria-label", this.count.disabled ? msg("no-results") : msg("reveal-match", { count }));
       this.previous.disabled = this.next.disabled = this.blocks.length < 2;
     }
 
@@ -1184,17 +1142,17 @@ export default async function ({ addon, msg }) {
       this.jumpToCurrent();
     }
 
-    jumpToCurrent() {
+    jumpToCurrent({ showSpriteTransition = true } = {}) {
       const occurrence = this.currentOccurrence;
       const from = this.utils.getEditingTarget();
       const runtime = this.utils.vm.runtime;
       const to = occurrence && runtime.getTargetById(occurrence.targetId);
-      if (!from || !to || from === to) {
+      if (!from || !to || from === to || !showSpriteTransition) {
         this.handoff.cancelPending();
         if (to) {
           this.handoff.center(to.id, 0);
           this.updateCurrentOutline();
-          this.utils.scrollBlockIntoView(occurrence);
+          this.utils.scrollBlockIntoView(occurrence, false, () => this.reapplyHighlights());
         }
         return;
       }
@@ -1246,7 +1204,6 @@ export default async function ({ addon, msg }) {
       this.stopListeningForChanges();
       this.highlighter.clearAll();
       this.singleOutlineTargetId = null;
-      this.infoPanel.remove();
       if (this.result) this.utils.cancelNavigation();
       this.handoff?.clear();
       this.handoff = null;
@@ -1257,8 +1214,7 @@ export default async function ({ addon, msg }) {
       this.idx = 0;
       this.result = null;
       this.isDirty = false;
-      this.activeSubTypeFilters.clear();
-      this.activeSpriteFilters.clear();
+      this.usageFilter = "";
     }
   }
 

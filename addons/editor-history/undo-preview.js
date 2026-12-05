@@ -24,6 +24,16 @@ export function nextEditGroup(stack, redo) {
   return redo ? group.reverse() : group;
 }
 
+/** Keep automatic spacing out of the preview, but include a dragged stack's final snap. */
+export function visualEdits(events, group) {
+  const isSpacing = (event) =>
+    event.type === events.BLOCK_MOVE && event.reason?.length > 0 && event.reason.every((reason) => reason === "bump");
+  const moved = new Set(
+    group.filter((event) => event.type === events.BLOCK_MOVE && !isSpacing(event)).map((event) => event.blockId)
+  );
+  return group.filter((event) => !isSpacing(event) || moved.has(event.blockId));
+}
+
 /** Locate a single edit without guessing between unrelated blocks. */
 export function blockEditPreview(workspace, events, group, redo) {
   const head = redo ? group[0] : group.at(-1);

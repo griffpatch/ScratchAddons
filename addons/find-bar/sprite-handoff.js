@@ -68,7 +68,7 @@ export class SpriteHandoff {
     this.center(current?.targetId, 0);
   }
 
-  // Hiding the picker (e.g. to show usages) must not discard a committed jump.
+  // Hiding the picker must not discard a committed jump.
   dismiss() {
     clearTimeout(this.openTimer);
     this.keepOpen();
@@ -218,7 +218,7 @@ export class SpriteHandoff {
   }
 
   browse() {
-    if (!this.canBrowse || this.anchor.querySelector('.sa-find-carousel-count[aria-expanded="true"]')) return;
+    if (!this.canBrowse) return;
     this.mount();
     this.keepOpen();
     this.browsing = true;

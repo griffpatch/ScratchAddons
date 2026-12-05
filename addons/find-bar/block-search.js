@@ -1,6 +1,6 @@
 import { getTopBlocks } from "../../libraries/common/cs/devtools-utils.js";
 import BlockInstance from "./blockly/BlockInstance.js";
-import { blockTypeKey, describeBlockType, isSearchableBlock } from "./blockTypes.js";
+import { blockTypeKey, describeBlockType, isSearchableBlock, menuText } from "./blockTypes.js";
 
 const eventFields = {
   event_whenkeypressed: "KEY_OPTION",
@@ -96,23 +96,19 @@ function getEventKey(block) {
   return resultKey("event", opcode, field ? getFieldValue(block, field) : null);
 }
 
-function getEventLabel(block, msg) {
-  switch (getOpcode(block)) {
-    case "event_whenflagclicked":
-      return msg("when-flag-clicked", { flag: msg("/_general/blocks/green-flag") });
-    case "event_whenkeypressed":
-      return msg("when-key-pressed", { key: getFieldText(block, "KEY_OPTION") });
-    case "event_whenthisspriteclicked":
-      return msg("when-this-sprite-clicked");
-    case "event_whenstageclicked":
-      return msg("when-stage-clicked");
-    case "event_whenbackdropswitchesto":
-      return msg("when-backdrop-switches", { backdrop: getFieldText(block, "BACKDROP") });
-    case "event_whengreaterthan":
-      return msg("when-greater-than", { option: getFieldText(block, "WHENGREATERTHANMENU") });
-    default:
-      return getOpcode(block);
-  }
+function getEventLabel(block, messages, msg, example) {
+  const opcode = getOpcode(block);
+  const field = eventFields[opcode];
+  const caption = messages[opcode.toUpperCase()] ?? opcode;
+  // Group hats by their dropdown value. The threshold input can differ between occurrences.
+  return caption.replace(/%\d+/g, (slot) => {
+    // The flag is an image whose alt text stays English in Scratch.
+    if (opcode === "event_whenflagclicked") return msg("/_general/blocks/green-flag");
+    if (slot === "%1" && field) {
+      return menuText(block.getField?.(field) ?? example?.getField(field), getFieldValue(block, field));
+    }
+    return "()";
+  });
 }
 
 /** A palette block can describe a valid search even when its key has no indexed occurrences. */
@@ -129,7 +125,7 @@ export function getExploreResult(results, block, target, msg, blockMessages) {
     const broadcast = getBroadcast(block, target);
     if (broadcast) return resolve(broadcast.key, "broadcast", broadcast.name ?? msg("complex-broadcast"));
   } else if (opcode.startsWith("event_when")) {
-    return resolve(getEventKey(block), "event", getEventLabel(block, msg), { eventOpcode: opcode });
+    return resolve(getEventKey(block), "event", getEventLabel(block, blockMessages, msg), { eventOpcode: opcode });
   }
 
   const model = block.getVarModels?.()[0];
@@ -190,8 +186,7 @@ function addLiteralKeyResult(results, generic, block, target, example, messages)
   if (!result) {
     // An inactive sprite only has VM data. Read its translated dropdown text from the palette.
     const field = example?.getInputTargetBlock("KEY_OPTION")?.getField("KEY_OPTION");
-    const option = field?.getOptions(false).find(([, id]) => id === value);
-    const keyName = menu.getField?.("KEY_OPTION")?.getText() ?? option?.[0] ?? value;
+    const keyName = menuText(menu.getField?.("KEY_OPTION") ?? field, value);
     const label = messages.SENSING_KEYPRESSED.replace("%1", () => keyName);
     result = new BlockTypeResult(key, generic.opcode, { label, color: generic.color, keyName });
     results.set(key, result);
@@ -317,15 +312,17 @@ export function buildBlockSearch({ workspace, editingTarget, targets, allSprites
         const broadcast = getBroadcast(block, target);
         if (broadcast) add(broadcast.key, "broadcast", broadcast.name ?? msg("complex-broadcast"), block, target);
       } else if (opcode.startsWith("event_when")) {
-        add(getEventKey(block), "event", getEventLabel(block, msg), block, target, { eventOpcode: opcode });
+        const key = getEventKey(block);
+        const label = results.get(key)?.label ?? getEventLabel(block, blockMessages, msg, examples.get(opcode));
+        add(key, "event", label, block, target, { eventOpcode: opcode });
       } else if (opcode === "control_start_as_clone") {
-        add(resultKey("clone-hat"), "clone-hat", msg("when-i-start-as-clone"), block, target);
+        add(resultKey("clone-hat"), "clone-hat", blockMessages.CONTROL_STARTASCLONE, block, target);
       } else if (opcode === "control_delete_this_clone") {
-        add(resultKey("clone-delete"), "clone-delete", msg("delete-this-clone"), block, target);
+        add(resultKey("clone-delete"), "clone-delete", blockMessages.CONTROL_DELETETHISCLONE, block, target);
       } else if (opcode === "control_create_clone_of") {
         const cloneTarget = getCloneTarget(block, target, targets);
         if (cloneTarget) {
-          const label = msg("create-clone-of-sprite", { sprite: cloneTarget.getName() });
+          const label = blockMessages.CONTROL_CREATECLONEOF.replace("%1", () => cloneTarget.getName());
           add(resultKey("clone-create", cloneTarget.id), "clone-create", label, block, target, {
             cloneTargetId: cloneTarget.id,
           });

@@ -90,12 +90,13 @@ export function attachWorkspaceControls(workspace, pane, host, history, addon, m
   const replay = WorkspaceEditReplay.supported(workspace, Blockly)
     ? new WorkspaceEditReplay(workspace, Blockly, vm, host, history, refresh, addon.settings)
     : null;
-  const cancelPreview = () => replay?.reset();
+  const canPreview = () =>
+    Boolean(replay) && ["frame-edits", "flash-edits", "animate-moves"].some((key) => addon.settings.get(key));
   function edit(redo, repeat) {
     // Disabling the last clicked button would otherwise leave keyboard focus on the page body.
     if (el.contains(document.activeElement)) Blockly.getFocusManager?.()?.focusNode(workspace);
     history.dispatchEvent(new Event("beforecommand"));
-    if (replay) replay.run(redo, repeat);
+    if (canPreview()) replay.run(redo, repeat);
     else workspace.undo(redo);
   }
 
@@ -115,7 +116,7 @@ export function attachWorkspaceControls(workspace, pane, host, history, addon, m
       travel(key === "arrowleft" ? -1 : 1);
       return;
     }
-    if (!replay || (!pane.contains(event.target) && !host.contains(event.target))) return;
+    if (!canPreview() || (!pane.contains(event.target) && !host.contains(event.target))) return;
     if (key !== "z" && (key !== "y" || event.shiftKey)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -178,7 +179,7 @@ export function attachWorkspaceControls(workspace, pane, host, history, addon, m
   refresh();
   function detach() {
     if (detachSpriteHistory) detachSpriteHistory();
-    cancelPreview();
+    replay?.reset();
     vm.removeListener("workspaceUpdate", workspaceReloaded);
     cancelAnimationFrame(refreshFrame);
     document.removeEventListener("keydown", shortcut, true);
@@ -194,5 +195,5 @@ export function attachWorkspaceControls(workspace, pane, host, history, addon, m
     addon.settings.removeEventListener("change", updateButtons);
     el.remove();
   }
-  return { workspace, canPreview: Boolean(replay), edit, detach };
+  return { workspace, canPreview, edit, detach };
 }

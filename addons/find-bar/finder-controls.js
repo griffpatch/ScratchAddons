@@ -8,7 +8,7 @@ export function button(parent, className, text, name, onClick) {
   return el;
 }
 
-// Both lists can contain thousands of matches. Keep at most one page of interactive rows in the DOM.
+// Keep at most one page of interactive search results in the DOM.
 export const pageSize = 100;
 
 export class MatchPages {

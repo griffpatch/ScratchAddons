@@ -2,15 +2,7 @@ import { animateScrollTo, scrollPosFromOffset } from "../../libraries/common/cs/
 import { flashDeparture, glideMove, movingParts, travelBounds } from "./replay-motion.js";
 import { prepareReplayOutline } from "./replay-outline.js";
 import { reserveReplayViewport } from "./replay-viewport.js";
-import { blockEditPreview, nextEditGroup, viewForEdit, viewForOutline } from "./undo-preview.js";
-
-// A wider field can bump a neighbouring script in the same undo group. Only the control was edited.
-function visualEdits(events, group) {
-  const edits = group.filter((event) => event.type !== events.BLOCK_MOVE || !event.reason?.includes("bump"));
-  return edits.length && edits.every((event) => event.type === events.BLOCK_CHANGE && event.element === "field")
-    ? edits
-    : group;
-}
+import { blockEditPreview, nextEditGroup, visualEdits, viewForEdit, viewForOutline } from "./undo-preview.js";
 
 /** Select existing shapes that are about to change value or disappear during native replay. */
 function blocksBeforeEdit(workspace, Blockly, group, redo) {
@@ -157,8 +149,8 @@ export class WorkspaceEditReplay {
     history.record();
     this.reset();
     const group = visualEdits(Blockly.Events, nextEditGroup(stack(), redo));
-    if (!this.frame && !this.flash && !animateMoves) {
-      this.applyEdit(redo, group);
+    if (!group.length) {
+      replayWithoutBumping(Blockly, workspace, redo);
       this.refresh();
       return;
     }
