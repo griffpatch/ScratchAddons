@@ -1,6 +1,7 @@
 name: Format code using Prettier
 on:
   push:
+    branches-ignore: [codex/regression-demo-base, codex/regression-demo]
     # Please also update the paths listed on .prettierignore.
     paths-ignore:
       - libraries/thirdparty/*
@@ -12,6 +13,7 @@ on:
       - .github/*
       - '!.github/*.mjs'
   pull_request:
+    branches-ignore: [codex/regression-demo-base]
     paths-ignore:
       - libraries/thirdparty/*
       - '*.md'
