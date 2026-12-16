@@ -1,0 +1,42 @@
+name: Scratch Addons
+
+on:
+  pull_request:
+    branches: [codex/regression-demo-base]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+      # Demo only. Replay the two files from immediately before Scratch Addons #9180.
+      - uses: actions/checkout@v7
+        with:
+          repository: ScratchAddons/ScratchAddons
+          ref: a44b2ecf25150a5669f841f31ef68f8751a8a9c6
+          path: previous
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /content-scripts/load-redux.js
+            /addon-api/content-script/ReduxHandler.js
+      - name: Use the old Redux code for this run only
+        run: |
+          cp previous/content-scripts/load-redux.js content-scripts/
+          cp previous/addon-api/content-script/ReduxHandler.js addon-api/content-script/
+      - name: Test editor startup and costume pasting
+        run: |
+          node --test \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=./tests/summary.mjs --test-reporter-destination="$GITHUB_STEP_SUMMARY" \
+            tests/editor.test.mjs
