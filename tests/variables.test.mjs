@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import startScope from "../addons/swap-local-global/userscript.js";
 
-// Right-click a variable or list block. Blockly 13 removed getVars(), so
-// Scratch lost both menu options. Give the real menus just the fields Scratch
-// still provides and check they use the ID of the item we clicked.
+// Right-click a variable or list block. Without getVars(), the old menus throw.
+// Give each block its Scratch variable model and check the actions use that model.
 function dataBlock(field, id) {
+  const variable = { getId: () => id, name: field, type: field === "LIST" ? "list" : "", isLocal: true };
   return {
     type: field === "LIST" ? "data_addtolist" : "data_setvariableto",
     getFieldValue: (key) => (key === field ? id : null),
-    workspace: { getVariableMap: () => ({ getVariableById: (key) => key === id && { isLocal: true } }) },
+    workspace: { getVariableMap: () => ({ getVariableById: (key) => (key === id ? variable : null) }) },
+    getVarModels: () => [variable],
   };
 }
 
@@ -45,11 +46,20 @@ test("Developer tools offers Swap for the variable or list we clicked", async (t
     traps: { getBlockly: async () => blockly },
     createBlockContextMenu: (handler) => menus.push(handler),
   };
-  const tools = new DevTools({ tab, self: {} }, null, (key) => key);
+  const tools = new DevTools(
+    { tab, self: {} },
+    (key) => key,
+    (key) => key
+  );
   await tools.addContextMenus();
+  globalThis.window = { prompt: () => "Bonus" };
+  t.after(() => delete globalThis.window);
+  const replace = t.mock.method(tools, "doReplaceVariable", () => {});
   for (const field of ["VARIABLE", "LIST"]) {
     const block = dataBlock(field, field + "-id");
-    assert.ok(menus.flatMap((menu) => menu([], block)).some((item) => item.text === "swap"));
-    assert.equal(tools.selVarID, field + "-id");
+    const swap = menus.flatMap((menu) => menu([], block)).find((item) => item.text === "swap");
+    replace.mock.resetCalls();
+    swap.callback();
+    assert.deepEqual(replace.mock.calls.at(-1).arguments, [field + "-id", "Bonus", field === "LIST" ? "list" : ""]);
   }
 });
