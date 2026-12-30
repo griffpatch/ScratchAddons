@@ -5,7 +5,7 @@ These are the local checks for [Scratch Addons #9258](https://github.com/Scratch
 | Demo | PR commit | Node test | Passing before → after |
 | --- | --- | --- | --- |
 | [Block dragging](demos/dragging.png) | [aca06ef1](https://github.com/griffpatch/ScratchAddons/commit/aca06ef1cd0dc403719196b6562808c807674776) | [drag.test.mjs](tests/drag.test.mjs) | 0/4 → 4/4 |
-| [Pen color picker](demos/colour-picker.png) | [64cd0751](https://github.com/griffpatch/ScratchAddons/commit/64cd0751f56aa5bba6ad7ad7e6734ccb0fa3fcb6) | [colour.test.mjs](tests/colour.test.mjs) | 1/2 → 2/2 |
+| [Pen color picker](demos/colour-picker.png) | [dc6fa761](https://github.com/griffpatch/ScratchAddons/commit/dc6fa761ab6d21d5063f9622fe153c25f9f3c719) | [colour.test.mjs](tests/colour.test.mjs) | 1/2 → 2/2 |
 | [Insert blocks by name](demos/block-search.png) | [43ea29c1](https://github.com/griffpatch/ScratchAddons/commit/43ea29c15f3cb7a98baefdf7dd76e5d675bd2c1f) | [search.test.mjs](tests/search.test.mjs) | 0/1 → 1/1 |
 | [Variables and lists](demos/variables.png) | [fa2cae44](https://github.com/griffpatch/ScratchAddons/commit/fa2cae44256ebabaed3c90b50761606b57f7aa58) | [variables.test.mjs](tests/variables.test.mjs) | 0/2 → 2/2 |
 | [Arrow key incrementation](demos/arrow-keys.png) | [d4535a90](https://github.com/griffpatch/ScratchAddons/commit/d4535a90116bc0d3b83612d1028cb65ab8c56b82) | [arrow.test.mjs](tests/arrow.test.mjs) | 0/1 → 1/1 |

@@ -10,6 +10,7 @@ for (const position of ["showPositionedByBlock", "showPositionedByField"]) {
     let opens = 0;
     let row;
     const content = {
+      classList: new Set(),
       insertBefore: (element) => (row = element),
       querySelector(selector) {
         if (selector === "button.scratchEyedropper") return { parentElement: content };
